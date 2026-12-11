@@ -86,6 +86,18 @@ def s3_config() -> dict[str, str] | None:
     return {key: value for key, value in values.items() if value is not None}
 
 
+def youtube_client_id() -> str | None:
+    return _optional("YOUTUBE_CLIENT_ID")
+
+
+def youtube_client_secret() -> str | None:
+    return _optional("YOUTUBE_CLIENT_SECRET")
+
+
+def youtube_configured() -> bool:
+    return youtube_client_id() is not None and youtube_client_secret() is not None
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")
