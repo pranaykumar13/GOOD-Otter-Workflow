@@ -31,7 +31,7 @@ def test_boundaries_block_and_do_not_complete(engine):
         if boundary.name in {"trend_discovery", "niche_selection"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "run_not_found"
-        elif boundary.name in {"research", "fact_check"}:
+        elif boundary.name in {"research", "fact_check", "script", "storyboard"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "blocked_missing_provider"
         else:
