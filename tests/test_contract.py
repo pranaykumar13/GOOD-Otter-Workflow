@@ -28,7 +28,7 @@ def test_boundaries_block_and_do_not_complete(engine):
         result = boundary.run(ctx)
         assert isinstance(result, StageResult)
         assert result.status is not StageStatus.COMPLETED
-        if boundary.name == "trend_discovery":
+        if boundary.name in {"trend_discovery", "niche_selection"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "run_not_found"
         else:
