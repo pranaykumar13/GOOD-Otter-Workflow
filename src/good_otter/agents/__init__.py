@@ -2,6 +2,7 @@
 
 from good_otter.agents.analytics import AnalyticsAgent
 from good_otter.agents.base import Boundary
+from good_otter.agents.captions import PlatformCaptionAgent
 from good_otter.agents.fact_check import FactCheckingAgent
 from good_otter.agents.media_generation import MediaGenerationAgent
 from good_otter.agents.niche_selection import NicheSelectionAgent
@@ -16,6 +17,7 @@ __all__ = [
     "AnalyticsAgent",
     "Boundary",
     "FactCheckingAgent",
+    "PlatformCaptionAgent",
     "MediaGenerationAgent",
     "NicheSelectionAgent",
     "ResearchAgent",
@@ -36,6 +38,7 @@ def boundaries() -> list[Boundary]:
         FactCheckingAgent(),
         ScriptGenerationAgent(),
         StoryboardAgent(),
+        PlatformCaptionAgent(),
         MediaGenerationAgent(),
         VideoRenderingService(),
         SocialPublishingAgent(),

@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from good_otter.captions.limits import exceeds_limit
 from good_otter.db.models import (
     ConnectedAccount,
     MediaAsset,
@@ -33,12 +34,6 @@ MIN_MS = 45_000
 MAX_MS = 90_000
 WIDTH = 1080
 HEIGHT = 1920
-CAPTION_LIMITS = {
-    "youtube": {"title": 100, "body": 5000, "title_utf16": False},
-    "instagram": {"title": None, "body": 2200, "title_utf16": False},
-    "linkedin": {"title": None, "body": 3000, "title_utf16": False},
-    "tiktok": {"title": 2200, "body": None, "title_utf16": True},
-}
 _SENSITIVE = (
     "unpublished zero-day",
     "unpublished zero day",
@@ -115,22 +110,7 @@ def _fail(session: Session, run: PipelineRun, reason: str) -> ValidationSummary:
 
 
 def _caption_overflow(captions: list[PlatformCaption]) -> bool:
-    for caption in captions:
-        limits = CAPTION_LIMITS.get(caption.platform)
-        if limits is None:
-            return True
-        title_limit = limits["title"]
-        body_limit = limits["body"]
-        title_length = _utf16_len(caption.title) if limits["title_utf16"] else len(caption.title)
-        if title_limit is not None and title_length > title_limit:
-            return True
-        if body_limit is not None and len(caption.body) > body_limit:
-            return True
-    return False
-
-
-def _utf16_len(value: str) -> int:
-    return len(value.encode("utf-16-le")) // 2
+    return any(exceeds_limit(caption.platform, caption.title, caption.body) for caption in captions)
 
 
 def _sensitive(session: Session, run: PipelineRun) -> bool:

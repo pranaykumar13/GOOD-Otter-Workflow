@@ -23,7 +23,7 @@ SRC = ROOT / "src" / "good_otter"
 def test_boundaries_block_and_do_not_complete(engine):
     ctx = StageContext(run_id=uuid4(), stage="discover")
     found = boundaries()
-    assert len(found) == 10
+    assert len(found) == 11
     for boundary in found:
         result = boundary.run(ctx)
         assert isinstance(result, StageResult)
@@ -31,7 +31,7 @@ def test_boundaries_block_and_do_not_complete(engine):
         if boundary.name in {"trend_discovery", "niche_selection"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "run_not_found"
-        elif boundary.name in {"research", "fact_check", "script", "storyboard", "media_generation"}:
+        elif boundary.name in {"research", "fact_check", "script", "storyboard", "captions", "media_generation"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "blocked_missing_provider"
         elif boundary.name == "video_rendering":
