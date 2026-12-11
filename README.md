@@ -1,6 +1,6 @@
 # GOOD Otter
 
-Infrastructure for a daily tech video pipeline. `TrendDiscoveryAgent` reads public RSS, Atom, the Hacker News JSON API, and GitHub repository search. `NicheSelectionAgent` scores those stories and keeps a shortlist of eight. Reddit, Product Hunt, and Google Trends stay off until their official credentials are present, and Product Hunt also stays off until `product_hunt_commercial_use` is stored. The worker claims stages and does not fetch or score. The package does not publish, and it does not scrape HTML pages.
+Infrastructure for a daily tech video pipeline. `TrendDiscoveryAgent` reads public RSS, Atom, the Hacker News JSON API, and GitHub repository search. `NicheSelectionAgent` scores those stories and keeps a shortlist of eight. `ResearchAgent` stores short attributed excerpts and canonical URLs. `FactCheckingAgent` rejects a topic when a spoken claim has no citation or the rumor gate fails, and the orchestrator then selects the next shortlist topic. After five rejections, or when the list ends, the run is `no_eligible_topic`. Research and fact-check block when `LLM_PROVIDER` or `LLM_API_KEY` is missing, and they do not invent citations. Reddit, Product Hunt, and Google Trends stay off until their official credentials are present, and Product Hunt also stays off until `product_hunt_commercial_use` is stored. The worker claims stages and does not fetch or score. The package does not publish, and it does not scrape HTML pages.
 
 ## Run
 

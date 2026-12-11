@@ -22,6 +22,8 @@ for _credential_name in (
     "PRODUCTHUNT_CLIENT_ID",
     "PRODUCTHUNT_CLIENT_SECRET",
     "GOOGLE_TRENDS_CREDENTIALS",
+    "LLM_PROVIDER",
+    "LLM_API_KEY",
 ):
     os.environ.pop(_credential_name, None)
 

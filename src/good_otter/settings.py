@@ -33,6 +33,18 @@ def github_token() -> str | None:
     return _optional("GITHUB_TOKEN")
 
 
+def llm_provider() -> str | None:
+    return _optional("LLM_PROVIDER")
+
+
+def llm_api_key() -> str | None:
+    return _optional("LLM_API_KEY")
+
+
+def llm_configured() -> bool:
+    return llm_provider() is not None and llm_api_key() is not None
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")

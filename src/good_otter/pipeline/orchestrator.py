@@ -14,6 +14,7 @@ from good_otter.db.models import AuditEvent, PipelineRun, PipelineStageRun
 from good_otter.logging import log_event
 from good_otter.pipeline.locks import acquire_lock, refresh_lock, release_lock
 from good_otter.pipeline.scheduler import load_settings
+from good_otter.pipeline.shortlist import advance_shortlist, reopen_research_stages
 from good_otter.pipeline.stages import HELD_STAGES
 
 OPEN_STATUSES = ("pending", "running", "rejected", "blocked")
@@ -158,6 +159,23 @@ def advance(session: Session, client: redis.Redis, run_id: UUID) -> AdvanceResul
                     stage=stage.stage,
                 )
                 return AdvanceResult("claimed", stage.stage, locked.id, token)
+
+            if stage.status == "rejected" and stage.stage == "fact_check":
+                outcome = advance_shortlist(session, locked)
+                if outcome == "exhausted":
+                    release_lock(client, idempotency_key, token)
+                    session.commit()
+                    log_event(
+                        level="info",
+                        service="orchestrator",
+                        event="no_eligible_topic",
+                        run_id=locked.id,
+                        stage=stage.stage,
+                    )
+                    return AdvanceResult("no_eligible_topic", stage.stage, locked.id)
+                reopen_research_stages(session, locked.id)
+                session.flush()
+                continue
 
             release_lock(client, idempotency_key, token)
             session.commit()

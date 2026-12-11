@@ -24,6 +24,8 @@ REDACTED_FIELDS = frozenset(
         "client_secret",
         "client_id",
         "project_id",
+        "api_key",
+        "llm_api_key",
     }
 )
 

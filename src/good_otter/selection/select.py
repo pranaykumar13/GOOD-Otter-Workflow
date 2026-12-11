@@ -455,6 +455,16 @@ def _is_primary(url: str) -> bool:
     return any(host == suffix or host.endswith(f".{suffix}") for suffix in PRIMARY_HOSTS)
 
 
+def fails_rumor_gate(session: Session, topic: TopicCandidate) -> bool:
+    """The only sources are unlabeled social posts: no primary URL and fewer than two publisher feeds."""
+
+    items = session.scalars(select(SourceItem).where(SourceItem.topic_id == topic.id)).all()
+    urls = {topic.canonical_url, *(item.canonical_url for item in items)}
+    primary_count = sum(1 for url in urls if _is_primary(url))
+    publisher_count = len({item.adapter_id for item in items if item.adapter_id in PUBLISHER_ADAPTERS})
+    return primary_count == 0 and publisher_count < 2
+
+
 def _blob(candidate: _Candidate) -> str:
     parts = [candidate.topic.title, *(item.description or "" for item in candidate.items)]
     return " ".join(parts).lower().replace("’", "'")
