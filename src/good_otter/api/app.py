@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from good_otter.api.identity import identity_headers, lookup_viewer
 from good_otter.dashboard.page import render_dashboard
+from good_otter.db.schema import ensure_schema
 from good_otter.dashboard.read import dashboard
 from good_otter.db.session import get_session
 from good_otter.pipeline.scheduler import (
@@ -112,9 +113,16 @@ def create_app() -> FastAPI:
         if request.url.path != "/health":
             viewer = await asyncio.to_thread(lookup_viewer, identity_headers(request))
             if viewer.get("verified") is not True:
-                return _denied(request, 401, "Sign in to open this page.")
+                detail = "Sign in to open this page."
+                if viewer.get("reason") == "unavailable":
+                    detail = "Sign in to open this page. The sign-in check could not run."
+                return _denied(request, 401, detail)
             if viewer.get("stage") == "preview":
                 return _denied(request, 403, "This preview is not connected to the live pipeline.")
+            try:
+                await asyncio.to_thread(ensure_schema)
+            except Exception:
+                return _denied(request, 503, "The pipeline database is not ready.")
         response = await call_next(request)
         if request.url.path != "/health":
             response.headers["cache-control"] = "private, no-store"
