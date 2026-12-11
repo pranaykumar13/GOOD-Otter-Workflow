@@ -48,6 +48,21 @@ def test_emergency_stop_endpoint_rejects_manual_run(db, redis_client):
     assert resumed.json()["paused"] is False
 
 
+def test_published_home_without_a_viewer_does_not_start_node_or_the_database(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+
+    def explode(headers):
+        raise AssertionError(headers)
+
+    monkeypatch.setattr("good_otter.api.app.lookup_viewer", explode)
+    monkeypatch.setattr("good_otter.api.app.ensure_schema", explode)
+    client = TestClient(create_app())
+    page = client.get("/")
+    assert page.status_code == 401
+    assert "Sign in to open this page." in page.text
+    assert "FUNCTION_INVOCATION_FAILED" not in page.text
+
+
 def test_control_routes_refuse_an_unverified_caller(db, monkeypatch):
     client = TestClient(create_app())
     forged = client.get("/settings", headers={"x-cursor-identity": "not-a-token"})

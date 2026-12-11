@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from html import escape
 from urllib.parse import parse_qs
 from uuid import UUID
@@ -93,9 +94,13 @@ def _duration(value: object) -> int:
         raise ValueError("duration must be between 45 and 90 seconds") from exc
 
 
+def _published_host() -> bool:
+    return bool(os.environ.get("VERCEL", "").strip() or os.environ.get("CURSOR_APP_ID", "").strip())
+
+
 def _denied(request: Request, status: int, detail: str):
     headers = {"cache-control": "private, no-store"}
-    accepts_html = "text/html" in request.headers.get("accept", "")
+    accepts_html = "text/html" in request.headers.get("accept", "") or request.url.path == "/"
     if request.method in ("GET", "HEAD") and accepts_html:
         page = (
             '<!DOCTYPE html><html lang="en"><meta charset="utf-8">'
@@ -111,7 +116,13 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def require_viewer(request: Request, call_next):
         if request.url.path != "/health":
-            viewer = await asyncio.to_thread(lookup_viewer, identity_headers(request))
+            presented = identity_headers(request)
+            if _published_host() and not presented:
+                return _denied(request, 401, "Sign in to open this page.")
+            try:
+                viewer = await asyncio.to_thread(lookup_viewer, presented)
+            except Exception:
+                return _denied(request, 401, "Sign in to open this page.")
             if viewer.get("verified") is not True:
                 detail = "Sign in to open this page."
                 if viewer.get("reason") == "unavailable":
