@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 import redis
@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from good_otter.db.models import AuditEvent, PipelineRun, PipelineSettings, PipelineStageRun
+from good_otter.db.models import AuditEvent, Niche, PipelineRun, PipelineSettings, PipelineStageRun
 from good_otter.logging import log_event
 from good_otter.pipeline.keys import daily_idempotency_key, local_now, parse_local_time
 from good_otter.pipeline.locks import enqueue_job, lock_held
@@ -214,3 +214,66 @@ def set_mode(session: Session, mode: str) -> PipelineSettings:
     session.commit()
     log_event(level="info", service="scheduler", event="mode_set", mode=mode)
     return settings
+
+
+def set_schedule(
+    session: Session,
+    *,
+    frequency: str,
+    local_time: str,
+    target_duration_seconds: int,
+) -> PipelineSettings:
+    if frequency != "daily":
+        raise ValueError("frequency must be daily")
+    parse_local_time(local_time)
+    if (
+        isinstance(target_duration_seconds, bool)
+        or not isinstance(target_duration_seconds, int)
+        or target_duration_seconds < 45
+        or target_duration_seconds > 90
+    ):
+        raise ValueError("duration must be between 45 and 90 seconds")
+    settings = load_settings(session)
+    settings.frequency = frequency
+    settings.local_time = local_time
+    settings.target_duration_seconds = target_duration_seconds
+    session.commit()
+    log_event(
+        level="info",
+        service="scheduler",
+        event="schedule_set",
+        frequency=frequency,
+        local_time=local_time,
+        target_duration_seconds=target_duration_seconds,
+    )
+    return settings
+
+
+def set_niche_excluded(session: Session, slug: str, excluded: bool) -> Niche:
+    niche = session.get(Niche, slug)
+    if niche is None:
+        raise LookupError(slug)
+    niche.excluded = excluded
+    session.commit()
+    log_event(
+        level="info",
+        service="scheduler",
+        event="niche_excluded" if excluded else "niche_included",
+        niche=slug,
+    )
+    return niche
+
+
+def approve_run(session: Session, run_id: UUID) -> PipelineRun:
+    """Record approval for one run. This does not publish."""
+    run = session.get(PipelineRun, run_id)
+    if run is None:
+        raise LookupError(str(run_id))
+    if run.approved_at is None:
+        run.approved_at = datetime.now(timezone.utc)
+        if run.status == "awaiting_approval":
+            run.status = "running"
+        session.add(AuditEvent(run_id=run.id, stage="publish", event="approved"))
+        session.commit()
+        log_event(level="info", service="scheduler", event="approved", run_id=run.id)
+    return run
