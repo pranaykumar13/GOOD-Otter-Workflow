@@ -92,7 +92,6 @@ def test_mode_decisions_never_report_published():
 
 def test_package_has_no_social_http_client():
     social = (
-        "graph.facebook",
         "graph.instagram",
         "api.linkedin.com",
         "tiktok.com",
@@ -111,6 +110,8 @@ def test_package_has_no_social_http_client():
             assert "aiohttp" not in text, relative
         for term in social:
             assert term not in text, f"{relative} contains {term}"
+        if "graph.facebook" in text:
+            assert relative == "publish/instagram.py", relative
         if "videos.insert" in text:
             assert relative == "publish/youtube.py", relative
         if "oauth.reddit.com" in text:

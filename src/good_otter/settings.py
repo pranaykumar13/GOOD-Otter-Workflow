@@ -98,6 +98,22 @@ def youtube_configured() -> bool:
     return youtube_client_id() is not None and youtube_client_secret() is not None
 
 
+def meta_app_id() -> str | None:
+    return _optional("META_APP_ID")
+
+
+def meta_app_secret() -> str | None:
+    return _optional("META_APP_SECRET")
+
+
+def meta_configured() -> bool:
+    return meta_app_id() is not None and meta_app_secret() is not None
+
+
+def media_public_base_url() -> str | None:
+    return _optional("MEDIA_PUBLIC_BASE_URL")
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")

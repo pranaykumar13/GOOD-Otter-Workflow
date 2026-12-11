@@ -36,6 +36,9 @@ for _credential_name in (
     "S3_SECRET_ACCESS_KEY",
     "YOUTUBE_CLIENT_ID",
     "YOUTUBE_CLIENT_SECRET",
+    "META_APP_ID",
+    "META_APP_SECRET",
+    "MEDIA_PUBLIC_BASE_URL",
 ):
     os.environ.pop(_credential_name, None)
 
