@@ -24,6 +24,16 @@ for _credential_name in (
     "GOOGLE_TRENDS_CREDENTIALS",
     "LLM_PROVIDER",
     "LLM_API_KEY",
+    "VOICE_PROVIDER",
+    "VOICE_API_KEY",
+    "VOICE_ID",
+    "IMAGE_PROVIDER",
+    "IMAGE_API_KEY",
+    "S3_ENDPOINT",
+    "S3_BUCKET",
+    "S3_REGION",
+    "S3_ACCESS_KEY_ID",
+    "S3_SECRET_ACCESS_KEY",
 ):
     os.environ.pop(_credential_name, None)
 

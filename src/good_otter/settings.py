@@ -45,6 +45,47 @@ def llm_configured() -> bool:
     return llm_provider() is not None and llm_api_key() is not None
 
 
+def voice_provider() -> str | None:
+    return _optional("VOICE_PROVIDER")
+
+
+def voice_api_key() -> str | None:
+    return _optional("VOICE_API_KEY")
+
+
+def voice_id() -> str | None:
+    return _optional("VOICE_ID")
+
+
+def voice_configured() -> bool:
+    return voice_provider() is not None and voice_api_key() is not None and voice_id() is not None
+
+
+def image_provider() -> str | None:
+    return _optional("IMAGE_PROVIDER")
+
+
+def image_api_key() -> str | None:
+    return _optional("IMAGE_API_KEY")
+
+
+def image_configured() -> bool:
+    return image_provider() is not None and image_api_key() is not None
+
+
+def s3_config() -> dict[str, str] | None:
+    values = {
+        "endpoint": _optional("S3_ENDPOINT"),
+        "bucket": _optional("S3_BUCKET"),
+        "region": _optional("S3_REGION"),
+        "access_key": _optional("S3_ACCESS_KEY_ID"),
+        "secret_key": _optional("S3_SECRET_ACCESS_KEY"),
+    }
+    if any(value is None for value in values.values()):
+        return None
+    return {key: value for key, value in values.items() if value is not None}
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")

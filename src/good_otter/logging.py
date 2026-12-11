@@ -26,6 +26,10 @@ REDACTED_FIELDS = frozenset(
         "project_id",
         "api_key",
         "llm_api_key",
+        "voice_api_key",
+        "image_api_key",
+        "secret_access_key",
+        "s3_secret_access_key",
     }
 )
 
