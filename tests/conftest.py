@@ -1,6 +1,7 @@
 import os
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import pytest
 import redis
@@ -9,9 +10,15 @@ from sqlalchemy.orm import Session, sessionmaker
 
 ROOT = Path(__file__).resolve().parents[1]
 
-os.environ["DATABASE_URL"] = (
-    "postgresql+psycopg://good_otter:good_otter@127.0.0.1:5432/good_otter_test"
-)
+def _test_database_url(url: str) -> str:
+    parts = urlsplit(url)
+    return urlunsplit((parts.scheme, parts.netloc, "/good_otter_test", parts.query, ""))
+
+
+_configured_database_url = os.environ.get("DATABASE_URL", "").strip()
+if not _configured_database_url:
+    raise RuntimeError("DATABASE_URL is not set")
+os.environ["DATABASE_URL"] = _test_database_url(_configured_database_url)
 os.environ["REDIS_URL"] = "redis://127.0.0.1:6379/15"
 os.environ["TOKEN_ENCRYPTION_KEY"] = "test-only-encryption-key"
 for _credential_name in (

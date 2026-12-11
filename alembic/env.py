@@ -14,10 +14,10 @@ target_metadata = Base.metadata
 
 
 def _database_url() -> str:
-    return os.environ.get(
-        "DATABASE_URL",
-        config.get_main_option("sqlalchemy.url"),
-    )
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set")
+    return url
 
 
 def run_migrations_offline() -> None:

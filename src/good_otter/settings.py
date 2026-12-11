@@ -7,10 +7,10 @@ import os
 
 
 def database_url() -> str:
-    return os.environ.get(
-        "DATABASE_URL",
-        "postgresql+psycopg://good_otter:good_otter@127.0.0.1:5432/good_otter",
-    )
+    url = os.environ.get("DATABASE_URL", "").strip()
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set")
+    return url
 
 
 def redis_url() -> str:

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from good_otter.api.app import create_app
+from good_otter.db.models import PipelineSettings
 
 
 def test_health_and_manual_run_are_idempotent(db, redis_client):
@@ -38,3 +39,39 @@ def test_emergency_stop_endpoint_rejects_manual_run(db, redis_client):
     assert paused.json()["paused"] is True
     resumed = client.post("/controls/resume")
     assert resumed.json()["paused"] is False
+
+
+def test_control_routes_refuse_an_unverified_caller(db, monkeypatch):
+    client = TestClient(create_app())
+    forged = client.get("/settings", headers={"x-cursor-identity": "not-a-token"})
+    assert forged.status_code == 401
+    assert forged.json()["detail"] == "Sign in to open this page."
+
+    monkeypatch.setenv("CURSOR_APP_ID", "app-test")
+    missing = client.get("/dashboard")
+    assert missing.status_code == 401
+    posted = client.post("/controls/pause")
+    assert posted.status_code == 401
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json() == {"status": "ok"}
+
+
+def test_preview_does_not_read_or_change_the_pipeline(db, monkeypatch):
+    monkeypatch.setattr(
+        "good_otter.api.app.lookup_viewer",
+        lambda headers: {
+            "verified": True,
+            "reason": None,
+            "kind": "person",
+            "stage": "preview",
+        },
+    )
+    client = TestClient(create_app())
+    page = client.get("/", headers={"accept": "text/html"})
+    assert page.status_code == 403
+    assert "not connected to the live pipeline" in page.text
+    paused = client.post("/controls/pause")
+    assert paused.status_code == 403
+    db.expire_all()
+    assert db.get(PipelineSettings, 1).paused is False

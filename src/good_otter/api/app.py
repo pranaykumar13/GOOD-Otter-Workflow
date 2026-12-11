@@ -5,14 +5,17 @@ Nothing in this module sets a publish attempt to published.
 
 from __future__ import annotations
 
+import asyncio
 import json
+from html import escape
 from urllib.parse import parse_qs
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
+from good_otter.api.identity import identity_headers, lookup_viewer
 from good_otter.dashboard.page import render_dashboard
 from good_otter.dashboard.read import dashboard
 from good_otter.db.session import get_session
@@ -89,8 +92,33 @@ def _duration(value: object) -> int:
         raise ValueError("duration must be between 45 and 90 seconds") from exc
 
 
+def _denied(request: Request, status: int, detail: str):
+    headers = {"cache-control": "private, no-store"}
+    accepts_html = "text/html" in request.headers.get("accept", "")
+    if request.method in ("GET", "HEAD") and accepts_html:
+        page = (
+            '<!DOCTYPE html><html lang="en"><meta charset="utf-8">'
+            f"<title>GOOD Otter</title><p>{escape(detail)}</p></html>"
+        )
+        return HTMLResponse(page, status_code=status, headers=headers)
+    return JSONResponse({"detail": detail}, status_code=status, headers=headers)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="GOOD Otter", version="0.1.0")
+
+    @app.middleware("http")
+    async def require_viewer(request: Request, call_next):
+        if request.url.path != "/health":
+            viewer = await asyncio.to_thread(lookup_viewer, identity_headers(request))
+            if viewer.get("verified") is not True:
+                return _denied(request, 401, "Sign in to open this page.")
+            if viewer.get("stage") == "preview":
+                return _denied(request, 403, "This preview is not connected to the live pipeline.")
+        response = await call_next(request)
+        if request.url.path != "/health":
+            response.headers["cache-control"] = "private, no-store"
+        return response
 
     @app.get("/health")
     def health() -> dict[str, str]:
