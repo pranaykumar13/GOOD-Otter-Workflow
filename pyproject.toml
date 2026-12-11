@@ -1,0 +1,34 @@
+[project]
+name = "good-otter"
+version = "0.1.0"
+description = "Infrastructure for the daily tech video pipeline."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14",
+    "cryptography>=43",
+    "fastapi>=0.115",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.6",
+    "redis>=5.2",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.3",
+]
+
+[project.scripts]
+good-otter-worker = "good_otter.worker:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
