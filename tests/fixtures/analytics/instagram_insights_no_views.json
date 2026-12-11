@@ -1,0 +1,7 @@
+{
+  "data": [
+    {"name": "likes", "values": [{"value": 5}]},
+    {"name": "comments", "values": [{"value": 1}]},
+    {"name": "shares", "values": [{"value": 2}]}
+  ]
+}

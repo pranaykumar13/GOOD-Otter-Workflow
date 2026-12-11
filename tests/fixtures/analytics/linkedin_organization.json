@@ -1,0 +1,15 @@
+{
+  "elements": [
+    {
+      "share": "urn:li:share:7123456789",
+      "totalShareStatistics": {
+        "likeCount": 7,
+        "commentCount": 2,
+        "shareCount": 1,
+        "impressionCount": 500,
+        "engagement": 0.04,
+        "viewCount": 999
+      }
+    }
+  ]
+}

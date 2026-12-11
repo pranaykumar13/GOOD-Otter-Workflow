@@ -1,0 +1,7 @@
+{
+  "code": 0,
+  "message": "OK",
+  "data": {
+    "videos": [{"item_id": "7123456789012345678", "full_video_watched_rate": 0.42}]
+  }
+}

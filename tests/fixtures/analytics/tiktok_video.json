@@ -1,0 +1,15 @@
+{
+  "data": {
+    "videos": [
+      {
+        "id": "7123456789012345678",
+        "view_count": 80,
+        "like_count": 3,
+        "comment_count": 1,
+        "share_count": 1,
+        "full_video_watched_rate": 0.99
+      }
+    ]
+  },
+  "error": {"code": "ok", "message": ""}
+}

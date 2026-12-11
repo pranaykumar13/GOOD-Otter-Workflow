@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "abc1234567",
+      "statistics": {
+        "viewCount": "1000",
+        "likeCount": "10",
+        "favoriteCount": "999",
+        "commentCount": "2"
+      }
+    }
+  ]
+}

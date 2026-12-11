@@ -1,0 +1,8 @@
+{
+  "columnHeaders": [
+    {"name": "shares"},
+    {"name": "averageViewPercentage"},
+    {"name": "audienceWatchRatio"}
+  ],
+  "rows": [[4, 42.5, 0.62]]
+}

@@ -28,7 +28,7 @@ def test_boundaries_block_and_do_not_complete(engine):
         result = boundary.run(ctx)
         assert isinstance(result, StageResult)
         assert result.status is not StageStatus.COMPLETED
-        if boundary.name in {"trend_discovery", "niche_selection"}:
+        if boundary.name in {"trend_discovery", "niche_selection", "analytics"}:
             assert result.status is StageStatus.BLOCKED
             assert result.reason == "run_not_found"
         elif boundary.name in {"research", "fact_check", "script", "storyboard", "captions", "media_generation"}:
@@ -109,11 +109,11 @@ def test_package_has_no_social_http_client():
         for term in social:
             assert term not in text, f"{relative} contains {term}"
         if "graph.facebook" in text:
-            assert relative == "publish/instagram.py", relative
+            assert relative in {"publish/instagram.py", "analytics/instagram.py"}, relative
         if "api.linkedin.com" in text:
-            assert relative == "publish/linkedin.py", relative
+            assert relative in {"publish/linkedin.py", "analytics/linkedin.py"}, relative
         if "tiktok.com" in text:
-            assert relative == "publish/tiktok.py", relative
+            assert relative in {"publish/tiktok.py", "analytics/tiktok.py"}, relative
         if "videos.insert" in text:
             assert relative == "publish/youtube.py", relative
         if "oauth.reddit.com" in text:
