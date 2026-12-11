@@ -52,6 +52,9 @@ class PipelineSettings(Base):
     target_duration_seconds: Mapped[int] = mapped_column(Integer, nullable=False)
     max_age_hours: Mapped[int] = mapped_column(Integer, nullable=False)
     max_posts_per_platform_per_day: Mapped[int] = mapped_column(Integer, nullable=False)
+    product_hunt_commercial_use: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
 
 
 class Niche(Base):

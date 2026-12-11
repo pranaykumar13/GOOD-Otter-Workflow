@@ -1,6 +1,6 @@
 # GOOD Otter
 
-Infrastructure for a daily tech video pipeline. `TrendDiscoveryAgent` reads public RSS, Atom, and the Hacker News JSON API. The worker claims stages and does not fetch. The package does not publish, and it does not scrape HTML pages.
+Infrastructure for a daily tech video pipeline. `TrendDiscoveryAgent` reads public RSS, Atom, the Hacker News JSON API, and GitHub repository search. Reddit, Product Hunt, and Google Trends stay off until their official credentials are present, and Product Hunt also stays off until `product_hunt_commercial_use` is stored. The worker claims stages and does not fetch. The package does not publish, and it does not scrape HTML pages.
 
 ## Run
 

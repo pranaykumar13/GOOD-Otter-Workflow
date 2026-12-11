@@ -91,9 +91,9 @@ def test_package_has_no_social_http_client():
         "videos.insert",
         "api.linkedin.com",
         "tiktok.com",
-        "oauth.reddit.com",
         "beautifulsoup",
         "html.parser",
+        "pytrends",
     )
     for path in SRC.rglob("*.py"):
         text = path.read_text()
@@ -106,6 +106,13 @@ def test_package_has_no_social_http_client():
             assert "aiohttp" not in text, relative
         for term in social:
             assert term not in text, f"{relative} contains {term}"
+        if "oauth.reddit.com" in text:
+            assert relative == "sources/reddit.py", relative
+        if relative == "sources/github_search.py":
+            assert "trending" not in text.lower()
+        if relative == "sources/trends.py":
+            assert "pytrends" not in text
+            assert "trends.google.com/trends/api" not in text
         if path.name != "checks.py":
             assert 'status="published"' not in text
             assert "status='published'" not in text

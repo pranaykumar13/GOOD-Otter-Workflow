@@ -1,4 +1,4 @@
-"""Fetch enabled public adapters and cluster stories for one run."""
+"""Fetch adapters that are allowed on this run and cluster stories."""
 
 from __future__ import annotations
 
@@ -13,10 +13,15 @@ from good_otter.db.models import AuditEvent, SourceAdapter, SourceItem, TopicCan
 from good_otter.logging import log_event
 from good_otter.pipeline.scheduler import load_settings
 from good_otter.sources.catalog import CATALOG, AdapterSpec, seed_source_adapters
+from good_otter.sources.credentials import GATED_ADAPTERS, adapter_ready
 from good_otter.sources.errors import NotAFeed, SourceUnavailable
+from good_otter.sources.github_search import fetch_github_search
 from good_otter.sources.hacker_news import fetch_hacker_news
 from good_otter.sources.http import Transport
 from good_otter.sources.parse import SourceDocument, parse_feed
+from good_otter.sources.product_hunt import fetch_product_hunt
+from good_otter.sources.reddit import fetch_reddit
+from good_otter.sources.trends import fetch_search_trends
 from good_otter.sources.url import host_of, normalize_title
 
 ITEM_LIMIT = 30
@@ -27,6 +32,7 @@ class DiscoverSummary:
     item_count: int
     topic_count: int
     disabled: tuple[str, ...]
+    skipped: tuple[str, ...] = ()
 
 
 def discover(
@@ -44,12 +50,34 @@ def discover(
     since = current - timedelta(hours=settings.max_age_hours)
     collected: list[tuple[str, SourceDocument]] = []
     disabled: list[str] = []
+    skipped: list[str] = []
     for spec in CATALOG:
         row = session.get(SourceAdapter, spec.id)
-        if row is None or not row.enabled or spec.kind == "disabled":
+        if row is None:
+            continue
+        if spec.id in GATED_ADAPTERS:
+            allowed, reason = adapter_ready(
+                spec.id,
+                commercial_use=settings.product_hunt_commercial_use,
+            )
+            if not allowed:
+                row.enabled = False
+                skipped.append(spec.id)
+                log_event(
+                    level="warning",
+                    service="trend_discovery",
+                    event="adapter_skipped",
+                    run_id=run_id,
+                    stage="discover",
+                    adapter_id=spec.id,
+                    reason=reason,
+                )
+                continue
+            row.enabled = True
+        elif not row.enabled:
             continue
         try:
-            documents = _fetch(spec, transport, since=since)
+            documents = _fetch(spec, transport, now=current, since=since)
         except SourceUnavailable:
             log_event(
                 level="warning",
@@ -87,12 +115,31 @@ def discover(
         item_count=items,
         topic_count=topics,
     )
-    return DiscoverSummary(item_count=items, topic_count=topics, disabled=tuple(disabled))
+    return DiscoverSummary(
+        item_count=items,
+        topic_count=topics,
+        disabled=tuple(disabled),
+        skipped=tuple(skipped),
+    )
 
 
-def _fetch(spec: AdapterSpec, transport: Transport, *, since: datetime) -> list[SourceDocument]:
+def _fetch(
+    spec: AdapterSpec,
+    transport: Transport,
+    *,
+    now: datetime,
+    since: datetime,
+) -> list[SourceDocument]:
     if spec.kind == "hacker_news":
         return fetch_hacker_news(transport, since=since, limit=ITEM_LIMIT)
+    if spec.kind == "github_search":
+        return fetch_github_search(transport, now=now, since=since, limit=ITEM_LIMIT)
+    if spec.kind == "reddit":
+        return fetch_reddit(transport, since=since, limit=ITEM_LIMIT)
+    if spec.kind == "product_hunt":
+        return fetch_product_hunt(transport, since=since, limit=ITEM_LIMIT)
+    if spec.kind == "search_trends":
+        return fetch_search_trends(transport, now=now)
     if spec.kind != "rss":
         return []
     documents: list[SourceDocument] = []

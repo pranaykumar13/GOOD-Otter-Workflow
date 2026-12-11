@@ -112,26 +112,26 @@ CATALOG: tuple[AdapterSpec, ...] = (
     AdapterSpec(
         id="github_search_recent",
         access_kind="github_search",
-        enabled=False,
-        kind="disabled",
+        enabled=True,
+        kind="github_search",
     ),
     AdapterSpec(
         id="reddit_tech",
         access_kind="reddit_oauth",
         enabled=False,
-        kind="disabled",
+        kind="reddit",
     ),
     AdapterSpec(
         id="product_hunt",
         access_kind="product_hunt_graphql",
         enabled=False,
-        kind="disabled",
+        kind="product_hunt",
     ),
     AdapterSpec(
         id="search_trends",
-        access_kind="unavailable",
+        access_kind="google_trends_alpha",
         enabled=False,
-        kind="disabled",
+        kind="search_trends",
     ),
 )
 

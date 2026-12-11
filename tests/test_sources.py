@@ -27,11 +27,27 @@ class MapTransport:
         self.responses = responses
         self.calls: list[str] = []
 
-    def get(self, url: str) -> HttpResponse:
+    def get(self, url: str, headers: dict[str, str] | None = None) -> HttpResponse:
         self.calls.append(url)
         if url not in self.responses:
+            if url.startswith("https://api.github.com/search/repositories?"):
+                return HttpResponse(
+                    status=200,
+                    url=url,
+                    content_type="application/json",
+                    body=b'{"items":[]}',
+                )
             raise AssertionError(f"unexpected fetch {url}")
         return self.responses[url]
+
+    def post(
+        self,
+        url: str,
+        body: bytes,
+        headers: dict[str, str] | None = None,
+    ) -> HttpResponse:
+        self.calls.append(url)
+        raise AssertionError(f"unexpected post {url}")
 
 
 def _response(path: Path, content_type: str, url: str | None = None) -> HttpResponse:
@@ -141,11 +157,15 @@ def test_disabled_adapters_are_not_fetched(db):
     transport = MapTransport({})
     summary = discover(db, run.id, transport, now=NOW)
     db.commit()
-    assert transport.calls == []
     assert summary.item_count == 0
-    for adapter_id in DISABLED_ADAPTER_IDS:
+    assert transport.calls
+    assert all(url.startswith("https://api.github.com/search/repositories?") for url in transport.calls)
+    for adapter_id in ("reddit_tech", "product_hunt", "search_trends"):
         row = db.get(SourceAdapter, adapter_id)
         assert row is not None and row.enabled is False
+        assert adapter_id in summary.skipped
+    github = db.get(SourceAdapter, "github_search_recent")
+    assert github is not None and github.enabled is True
 
 
 def test_hacker_news_stores_score_and_canonical_story_url(db):
@@ -225,7 +245,7 @@ def test_every_feed_on_an_adapter_is_fetched_before_the_item_cap():
             for index, feed in enumerate(spec.feeds)
         }
     )
-    documents = _fetch(spec, transport, since=NOW - timedelta(hours=168))
+    documents = _fetch(spec, transport, now=NOW, since=NOW - timedelta(hours=168))
     assert transport.calls == [feed.url for feed in spec.feeds]
     assert [item.title for item in documents] == ["DeepMind note", "Cloud note"]
 

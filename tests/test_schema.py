@@ -21,6 +21,7 @@ def test_defaults_and_niches(db):
     assert settings["target_duration_seconds"] == 60
     assert settings["max_age_hours"] == 168
     assert settings["max_posts_per_platform_per_day"] == 1
+    assert settings["product_hunt_commercial_use"] is False
     stored = {row.slug for row in db.execute(text("SELECT slug FROM niches"))}
     assert stored == {slug for slug, _title in NICHES}
     assert len(stored) == 9

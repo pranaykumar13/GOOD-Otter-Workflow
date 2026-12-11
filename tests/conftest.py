@@ -14,6 +14,16 @@ os.environ["DATABASE_URL"] = (
 )
 os.environ["REDIS_URL"] = "redis://127.0.0.1:6379/15"
 os.environ["TOKEN_ENCRYPTION_KEY"] = "test-only-encryption-key"
+for _credential_name in (
+    "GITHUB_TOKEN",
+    "REDDIT_CLIENT_ID",
+    "REDDIT_CLIENT_SECRET",
+    "REDDIT_REFRESH_TOKEN",
+    "PRODUCTHUNT_CLIENT_ID",
+    "PRODUCTHUNT_CLIENT_SECRET",
+    "GOOGLE_TRENDS_CREDENTIALS",
+):
+    os.environ.pop(_credential_name, None)
 
 _RESET = """
 TRUNCATE TABLE
@@ -49,7 +59,8 @@ UPDATE pipeline_settings SET
     frequency = 'daily',
     target_duration_seconds = 60,
     max_age_hours = 168,
-    max_posts_per_platform_per_day = 1
+    max_posts_per_platform_per_day = 1,
+    product_hunt_commercial_use = false
 WHERE id = 1
 """
 

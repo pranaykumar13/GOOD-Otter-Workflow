@@ -21,6 +21,9 @@ REDACTED_FIELDS = frozenset(
         "article_body",
         "html",
         "token_encryption_key",
+        "client_secret",
+        "client_id",
+        "project_id",
     }
 )
 

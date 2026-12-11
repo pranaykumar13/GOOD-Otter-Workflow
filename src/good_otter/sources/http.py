@@ -1,6 +1,6 @@
-"""GET helper for publisher feeds and the Hacker News JSON API.
+"""HTTP helper for publisher feeds and official source APIs.
 
-This module does not read HTML pages for articles and does not call a social network.
+This module does not read HTML pages for articles and does not call a publishing API.
 """
 
 from __future__ import annotations
@@ -25,19 +25,44 @@ class HttpResponse:
 
 
 class Transport:
-    def get(self, url: str) -> HttpResponse:
+    def get(self, url: str, headers: dict[str, str] | None = None) -> HttpResponse:
+        raise NotImplementedError
+
+    def post(
+        self,
+        url: str,
+        body: bytes,
+        headers: dict[str, str] | None = None,
+    ) -> HttpResponse:
         raise NotImplementedError
 
 
 class UrllibTransport(Transport):
-    def get(self, url: str) -> HttpResponse:
-        request = Request(
-            url,
-            headers={
-                "User-Agent": USER_AGENT,
-                "Accept": "application/rss+xml, application/atom+xml, application/xml, application/json, text/xml",
-            },
-        )
+    def get(self, url: str, headers: dict[str, str] | None = None) -> HttpResponse:
+        return self._open(url, data=None, headers=headers)
+
+    def post(
+        self,
+        url: str,
+        body: bytes,
+        headers: dict[str, str] | None = None,
+    ) -> HttpResponse:
+        return self._open(url, data=body, headers=headers)
+
+    def _open(
+        self,
+        url: str,
+        *,
+        data: bytes | None,
+        headers: dict[str, str] | None,
+    ) -> HttpResponse:
+        merged = {
+            "User-Agent": USER_AGENT,
+            "Accept": "application/rss+xml, application/atom+xml, application/xml, application/json, text/xml",
+        }
+        if headers:
+            merged.update(headers)
+        request = Request(url, data=data, headers=merged)
         try:
             with urlopen(request, timeout=20) as response:
                 body = response.read(MAX_BODY_BYTES + 1)
