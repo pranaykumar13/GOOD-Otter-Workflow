@@ -114,6 +114,18 @@ def media_public_base_url() -> str | None:
     return _optional("MEDIA_PUBLIC_BASE_URL")
 
 
+def linkedin_client_id() -> str | None:
+    return _optional("LINKEDIN_CLIENT_ID")
+
+
+def linkedin_client_secret() -> str | None:
+    return _optional("LINKEDIN_CLIENT_SECRET")
+
+
+def linkedin_configured() -> bool:
+    return linkedin_client_id() is not None and linkedin_client_secret() is not None
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")

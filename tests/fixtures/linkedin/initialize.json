@@ -1,0 +1,13 @@
+{
+  "value": {
+    "video": "urn:li:video:C4E10AQHtest",
+    "uploadToken": "upload-token",
+    "uploadInstructions": [
+      {
+        "uploadUrl": "https://www.linkedin.com/dms-uploads/part",
+        "firstByte": 0,
+        "lastByte": 7
+      }
+    ]
+  }
+}

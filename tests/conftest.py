@@ -39,6 +39,8 @@ for _credential_name in (
     "META_APP_ID",
     "META_APP_SECRET",
     "MEDIA_PUBLIC_BASE_URL",
+    "LINKEDIN_CLIENT_ID",
+    "LINKEDIN_CLIENT_SECRET",
 ):
     os.environ.pop(_credential_name, None)
 
