@@ -39,22 +39,12 @@ def _node_invocation(script: Path, headers: dict[str, str]) -> subprocess.Comple
         "check": False,
     }
     system = shutil.which("node")
-    if system:
-        try:
-            return subprocess.run([system, str(script)], **kwargs)
-        except (OSError, subprocess.TimeoutExpired):
-            return None
-    try:
-        from nodejs_wheel.executable import node
-    except ImportError:
+    if not system:
         return None
     try:
-        completed = node([str(script)], return_completed_process=True, **kwargs)
+        return subprocess.run([system, str(script)], **kwargs)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    if isinstance(completed, subprocess.CompletedProcess):
-        return completed
-    return None
 
 
 def identity_headers(request: Request) -> dict[str, str]:

@@ -11,6 +11,42 @@ def test_host_entrypoint_exposes_the_fastapi_app():
     assert isinstance(app, FastAPI)
 
 
+def test_root_entry_signs_in_without_the_project_on_disk():
+    import subprocess
+    import sys
+
+    script = """
+import builtins
+import sys
+
+sys.path = [entry for entry in sys.path if not entry.rstrip("/").endswith("/src")]
+import app
+from fastapi.testclient import TestClient
+
+real_import = builtins.__import__
+
+def guarded(name, *args, **kwargs):
+    if name == "good_otter" or name.startswith("good_otter."):
+        raise AssertionError(name)
+    return real_import(name, *args, **kwargs)
+
+builtins.__import__ = guarded
+client = TestClient(app.app)
+page = client.get("/")
+assert page.status_code == 401, page.status_code
+assert "Sign in to open this page." in page.text
+assert "FUNCTION_INVOCATION_FAILED" not in page.text
+health = client.get("/health")
+assert health.status_code == 200
+assert health.json() == {"status": "ok"}
+signed = client.get("/", headers={"x-cursor-identity": "not-a-token"})
+assert signed.status_code == 401
+assert "Sign in to open this page." in signed.text
+"""
+    completed = subprocess.run([sys.executable, "-c", script], cwd="/workspace", capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+
+
 def test_health_and_manual_run_are_idempotent(db, redis_client):
     client = TestClient(create_app())
     health = client.get("/health")
