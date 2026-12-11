@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>OpenAI News</title>
+    <link>https://openai.com/news/</link>
+    <item>
+      <title>OpenAI publishes a note</title>
+      <link>https://openai.com/news/example-note/</link>
+      <guid>openai-note</guid>
+      <pubDate>Fri, 11 Dec 2026 02:00:00 GMT</pubDate>
+      <description>&lt;p&gt;Plain excerpt from the feed.&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,6 +1,6 @@
 # GOOD Otter
 
-Infrastructure for a daily tech video pipeline. This slice stores runs, checkpoints stages, and schedules one idempotent job per local day. It does not fetch sources and it does not publish.
+Infrastructure for a daily tech video pipeline. `TrendDiscoveryAgent` reads public RSS, Atom, and the Hacker News JSON API. The worker claims stages and does not fetch. The package does not publish, and it does not scrape HTML pages.
 
 ## Run
 

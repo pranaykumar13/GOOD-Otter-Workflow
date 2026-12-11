@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>AWS What's New</title>
+    <link>https://aws.amazon.com/about-aws/whats-new/recent/</link>
+    <item>
+      <title>AWS launches Example Service</title>
+      <link>https://aws.amazon.com/about-aws/whats-new/recent/example/?utm_source=rss</link>
+      <guid>example-one</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A short feed description.</description>
+      <content:encoded><![CDATA[<p>FULL_ARTICLE_MARKER should not be stored.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>AWS launches Example Service</title>
+      <link>https://aws.amazon.com/about-aws/whats-new/recent/example/</link>
+      <guid>example-two</guid>
+      <pubDate>Fri, 11 Dec 2026 01:00:00 GMT</pubDate>
+      <description>A short feed description.</description>
+    </item>
+    <item>
+      <title>Off host story</title>
+      <link>https://example.com/not-aws</link>
+      <guid>off-host</guid>
+      <pubDate>Fri, 11 Dec 2026 01:00:00 GMT</pubDate>
+      <description>Should be skipped.</description>
+    </item>
+  </channel>
+</rss>

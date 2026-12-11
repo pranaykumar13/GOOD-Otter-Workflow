@@ -20,16 +20,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "good_otter"
 
 
-def test_boundaries_block_and_do_not_complete():
+def test_boundaries_block_and_do_not_complete(engine):
     ctx = StageContext(run_id=uuid4(), stage="discover")
     found = boundaries()
     assert len(found) == 10
     for boundary in found:
         result = boundary.run(ctx)
         assert isinstance(result, StageResult)
-        assert result.status in set(StageStatus)
         assert result.status is not StageStatus.COMPLETED
-        assert result.reason == "not_implemented"
+        if boundary.name == "trend_discovery":
+            assert result.status is StageStatus.BLOCKED
+            assert result.reason == "run_not_found"
+        else:
+            assert result.reason == "not_implemented"
 
 
 def test_blocked_result_requires_a_reason():
@@ -81,12 +84,28 @@ def test_mode_decisions_never_report_published():
     assert opted is PublishDecision.NOT_IMPLEMENTED
 
 
-def test_package_has_no_http_or_publish_client():
-    banned = ("httpx", "requests", "urllib", "aiohttp", "videos.insert", "graph.facebook")
+def test_package_has_no_social_http_client():
+    social = (
+        "graph.facebook",
+        "graph.instagram",
+        "videos.insert",
+        "api.linkedin.com",
+        "tiktok.com",
+        "oauth.reddit.com",
+        "beautifulsoup",
+        "html.parser",
+    )
     for path in SRC.rglob("*.py"):
         text = path.read_text()
-        for term in banned:
-            assert term not in text, f"{path} contains {term}"
+        relative = path.relative_to(SRC).as_posix()
+        if relative != "sources/http.py":
+            assert "httpx" not in text, relative
+            assert "import requests" not in text, relative
+            assert "urllib.request" not in text, relative
+            assert "urllib.error" not in text, relative
+            assert "aiohttp" not in text, relative
+        for term in social:
+            assert term not in text, f"{relative} contains {term}"
         if path.name != "checks.py":
             assert 'status="published"' not in text
             assert "status='published'" not in text

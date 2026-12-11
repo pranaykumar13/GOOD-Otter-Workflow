@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Google Cloud release notes</title>
+  <entry>
+    <title>BigQuery change</title>
+    <link href="https://docs.cloud.google.com/feeds/example-note"/>
+    <id>tag:docs.cloud.google.com,2026:example-note</id>
+    <updated>2026-12-11T03:00:00Z</updated>
+    <summary>A short release summary.</summary>
+  </entry>
+</feed>
