@@ -1,0 +1,10 @@
+{
+  "data": {
+    "creator_username": "goodotter",
+    "privacy_level_options": ["PUBLIC_TO_EVERYONE"],
+    "comment_disabled": false,
+    "duet_disabled": false,
+    "stitch_disabled": false
+  },
+  "error": {"code": "ok", "message": "", "log_id": "creator-public"}
+}

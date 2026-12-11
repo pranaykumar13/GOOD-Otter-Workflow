@@ -1,0 +1,4 @@
+{
+  "data": {"status": "FAILED", "fail_reason": "internal"},
+  "error": {"code": "ok", "message": "", "log_id": "status-failed"}
+}

@@ -41,6 +41,8 @@ for _credential_name in (
     "MEDIA_PUBLIC_BASE_URL",
     "LINKEDIN_CLIENT_ID",
     "LINKEDIN_CLIENT_SECRET",
+    "TIKTOK_CLIENT_KEY",
+    "TIKTOK_CLIENT_SECRET",
 ):
     os.environ.pop(_credential_name, None)
 
@@ -49,6 +51,7 @@ TRUNCATE TABLE
     analytics_snapshots,
     publish_attempts,
     platform_captions,
+    tiktok_consents,
     media_assets,
     videos,
     storyboard_scenes,

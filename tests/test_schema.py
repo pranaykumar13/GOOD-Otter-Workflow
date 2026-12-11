@@ -47,6 +47,7 @@ def test_required_tables_uniques_and_trgm(db):
         "media_assets",
         "videos",
         "platform_captions",
+        "tiktok_consents",
         "connected_accounts",
         "publish_attempts",
         "analytics_snapshots",
@@ -64,6 +65,7 @@ def test_required_tables_uniques_and_trgm(db):
     assert "connected_accounts_platform_external_key" in unique_names
     assert "scripts_run_id_key" in unique_names
     assert "videos_run_id_key" in unique_names
+    assert "tiktok_consents_video_id_key" in unique_names
     run_indexes = {item["name"] for item in inspector.get_indexes("pipeline_runs")}
     assert "pipeline_runs_idempotency_key_key" in run_indexes or any(
         item["column_names"] == ["idempotency_key"] and item["unique"]

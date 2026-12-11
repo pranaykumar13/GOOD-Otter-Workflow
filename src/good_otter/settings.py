@@ -126,6 +126,18 @@ def linkedin_configured() -> bool:
     return linkedin_client_id() is not None and linkedin_client_secret() is not None
 
 
+def tiktok_client_key() -> str | None:
+    return _optional("TIKTOK_CLIENT_KEY")
+
+
+def tiktok_client_secret() -> str | None:
+    return _optional("TIKTOK_CLIENT_SECRET")
+
+
+def tiktok_configured() -> bool:
+    return tiktok_client_key() is not None and tiktok_client_secret() is not None
+
+
 def reddit_credentials() -> tuple[str, str, str] | None:
     client_id = _optional("REDDIT_CLIENT_ID")
     client_secret = _optional("REDDIT_CLIENT_SECRET")

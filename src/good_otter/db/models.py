@@ -298,6 +298,25 @@ class PlatformCaption(Base):
     body: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class TikTokConsent(Base):
+    """Per-video TikTok choices. Nothing here is filled in when the operator leaves it blank."""
+
+    __tablename__ = "tiktok_consents"
+    __table_args__ = (UniqueConstraint("video_id", name="tiktok_consents_video_id_key"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=_uuid)
+    video_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("videos.id", ondelete="CASCADE"), nullable=False
+    )
+    privacy_level: Mapped[str | None] = mapped_column(Text, nullable=True)
+    allow_comment: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    allow_duet: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    allow_stitch: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    brand_organic: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    brand_content: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    music_confirmation_accepted: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
 class ConnectedAccount(Base):
     __tablename__ = "connected_accounts"
     __table_args__ = (
