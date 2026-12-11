@@ -8,10 +8,18 @@ from pathlib import Path
 
 from fastapi import Request
 
-_ROOT = Path(__file__).resolve().parents[3]
-_SCRIPT = _ROOT / "cursor" / "whoami.mjs"
 _HEADER_NAMES = ("x-cursor-identity-v2", "x-cursor-identity")
 _MAX_HEADER = 16_000
+
+
+def _script_path() -> Path | None:
+    name = Path("cursor") / "whoami.mjs"
+    candidates = [Path.cwd() / name]
+    candidates.extend(parent / name for parent in Path(__file__).resolve().parents)
+    for path in candidates:
+        if path.is_file():
+            return path
+    return None
 
 
 def identity_headers(request: Request) -> dict[str, str]:
@@ -28,16 +36,17 @@ def identity_headers(request: Request) -> dict[str, str]:
 
 def lookup_viewer(headers: dict[str, str]) -> dict[str, object]:
     denied = {"verified": False, "reason": "unavailable", "kind": None, "stage": None}
-    if not _SCRIPT.is_file():
+    script = _script_path()
+    if script is None:
         return denied
     try:
         completed = subprocess.run(
-            ["node", str(_SCRIPT)],
+            ["node", str(script)],
             input=json.dumps(headers),
             capture_output=True,
             text=True,
             timeout=10,
-            cwd=str(_ROOT),
+            cwd=str(script.parent.parent),
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):

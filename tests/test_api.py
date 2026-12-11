@@ -4,6 +4,13 @@ from good_otter.api.app import create_app
 from good_otter.db.models import PipelineSettings
 
 
+def test_host_entrypoint_exposes_the_fastapi_app():
+    from app import app
+    from fastapi import FastAPI
+
+    assert isinstance(app, FastAPI)
+
+
 def test_health_and_manual_run_are_idempotent(db, redis_client):
     client = TestClient(create_app())
     health = client.get("/health")
