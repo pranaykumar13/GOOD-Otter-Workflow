@@ -84,6 +84,27 @@ def test_emergency_stop_endpoint_rejects_manual_run(db, redis_client):
     assert resumed.json()["paused"] is False
 
 
+def test_manual_run_still_saves_when_redis_is_down(db, monkeypatch):
+    import redis
+
+    def down(*args, **kwargs):
+        raise redis.ConnectionError("refused")
+
+    monkeypatch.setattr("good_otter.pipeline.scheduler.lock_held", down)
+    monkeypatch.setattr("good_otter.pipeline.scheduler.enqueue_job", down)
+    client = TestClient(create_app())
+    started = client.post(
+        "/runs/manual",
+        content=b"",
+        headers={"content-type": "application/x-www-form-urlencoded"},
+        follow_redirects=False,
+    )
+    assert started.status_code == 303
+    today = client.get("/dashboard").json()["today"]
+    assert today["status"] == "queued"
+    assert today["run_id"]
+
+
 def test_published_home_without_a_viewer_does_not_start_node_or_the_database(monkeypatch):
     monkeypatch.setenv("VERCEL", "1")
 

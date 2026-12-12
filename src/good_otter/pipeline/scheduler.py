@@ -127,9 +127,9 @@ def enqueue(
     run_id = run.id
     session.commit()
     should_queue = not settings.paused and (created or _incomplete(session, run_id))
-    if should_queue and lock_held(client, key):
+    if should_queue and _redis(lambda: lock_held(client, key), False):
         should_queue = False
-    queued = enqueue_job(client, key) if should_queue else False
+    queued = _redis(lambda: enqueue_job(client, key), False) if should_queue else False
     log_event(
         level="info",
         service="scheduler",
@@ -185,13 +185,28 @@ def wake_incomplete_runs(session: Session, client: redis.Redis) -> int:
     ).all()
     woken = 0
     for run in runs:
-        if lock_held(client, run.idempotency_key):
+        try:
+            held = lock_held(client, run.idempotency_key)
+        except redis.RedisError:
+            return woken
+        if held:
             continue
         if not _incomplete(session, run.id):
             continue
-        if enqueue_job(client, run.idempotency_key):
+        try:
+            queued = enqueue_job(client, run.idempotency_key)
+        except redis.RedisError:
+            return woken
+        if queued:
             woken += 1
     return woken
+
+
+def _redis(action, default):
+    try:
+        return action()
+    except redis.RedisError:
+        return default
 
 
 def set_emergency_stop(session: Session, active: bool) -> PipelineSettings:
